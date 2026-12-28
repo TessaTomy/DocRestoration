@@ -69,6 +69,9 @@ def main():
     DEGRADED.mkdir(parents=True, exist_ok=True)
     for path in sorted(CLEAN.glob("*.png")):
         clean = cv2.imread(str(path))
+        if clean.shape[1] < 1000:
+            clean = cv2.resize(clean, None, fx=3, fy=3,
+                               interpolation=cv2.INTER_CUBIC)
         bad = noise(tear(stains(fade(clean))))
         cv2.imwrite(str(DEGRADED / path.name), bad)
 
