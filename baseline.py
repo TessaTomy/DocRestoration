@@ -10,11 +10,13 @@ from jiwer import cer
 CLEAN = Path("data/clean")
 TEXT = Path("data/text")
 DEGRADED = Path("data/degraded")
+CONFIG = "--tessdata-dir best --psm 6"
+CHILLUS = {"ണ": "ൺ", "ന": "ൻ", "ര": "ർ", "ല": "ൽ", "ള": "ൾ", "ക": "ൿ"}
 
 
 def fade(img):
     alpha = random.uniform(0.4, 0.7)
-    paper = np.full_like(img, (190, 220, 235))  # yellowish, BGR
+    paper = np.full_like(img, (190, 220, 235))
     return cv2.addWeighted(img, alpha, paper, 1 - alpha, 0)
 
 
@@ -37,7 +39,6 @@ def noise(img):
 
 
 def tear(img):
-    """A jagged crack across the page; the paper stays in place."""
     h, w = img.shape[:2]
     y = random.randint(h // 4, 3 * h // 4)
     points = []
@@ -51,11 +52,15 @@ def tear(img):
 
 
 def read_text(img):
-    return pytesseract.image_to_string(img, lang="mal+eng")
+    return pytesseract.image_to_string(img, lang="mal+eng", config=CONFIG)
 
 
 def normalise(text):
-    return " ".join(unicodedata.normalize("NFC", text).split())
+    text = unicodedata.normalize("NFC", text)
+    for base, chillu in CHILLUS.items():
+        text = text.replace(base + "\u0d4d\u200d", chillu)
+    text = text.replace("\u200c", "").replace("\u200d", "")
+    return " ".join(text.split())
 
 
 def main():
